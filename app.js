@@ -3,6 +3,8 @@ import * as L from './logic.js';
 // Small helpers: build elements without innerHTML, and keep data on this device only.
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in e && !k.includes('-') ? (e[k] = v) : e.setAttribute(k, v); e.append(...kids.flat().filter((x) => x != null && x !== false)); return e; };
 const app = document.getElementById('app');
+// Leave out empty parts, which the browser would otherwise print as the word "null".
+{ const put = Element.prototype.replaceChildren; Element.prototype.replaceChildren = function (...k) { put.call(this, ...k.filter((x) => x != null && x !== false)); }; }
 const load = (key, fallback) => { try { return { ...fallback, ...JSON.parse(localStorage.getItem(key) || '{}') }; } catch { return fallback; } };
 const save = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } };
 const field = (label, input) => el('label', {}, label, input);
